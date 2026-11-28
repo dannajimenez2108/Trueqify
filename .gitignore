@@ -31,3 +31,5 @@ desktop.ini
 .env
 .env.*
 !.env.example
+# Copias de seguridad comprimidas
+*.zip
