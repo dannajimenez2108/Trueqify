@@ -1,3 +1,4 @@
+import { NavLink } from 'react-router-dom';
 import Boton from '../ui/Boton.jsx';
 
 export default function Encabezado({ usuarioActual, irA, cerrarSesion }) {
@@ -9,29 +10,35 @@ export default function Encabezado({ usuarioActual, irA, cerrarSesion }) {
       </button>
 
       <nav className="navegacion">
-        <button className="enlace-nav" onClick={() => irA('inicio')}>
+        <NavLink className="enlace-nav" to="/" end>
           Inicio
-        </button>
-        <button className="enlace-nav" onClick={() => irA('catalogo')}>
+        </NavLink>
+
+        <NavLink className="enlace-nav" to="/catalogo">
           Catálogo
-        </button>
+        </NavLink>
 
         {usuarioActual ? (
           <>
-            <button className="enlace-nav" onClick={() => irA('publicar')}>
+            <NavLink className="enlace-nav" to="/publicar">
               Publicar objeto
-            </button>
+            </NavLink>
+
             <span className="saludo">Hola, {usuarioActual.nombre}</span>
+
             <Boton tipo="secundario" onClick={cerrarSesion}>
               Cerrar sesión
             </Boton>
           </>
         ) : (
           <>
-            <button className="enlace-nav" onClick={() => irA('login')}>
+            <NavLink className="enlace-nav" to="/login">
               Iniciar sesión
-            </button>
-            <Boton onClick={() => irA('registro')}>Crear cuenta</Boton>
+            </NavLink>
+
+            <NavLink className="boton boton-principal" to="/registro">
+              Crear cuenta
+            </NavLink>
           </>
         )}
       </nav>

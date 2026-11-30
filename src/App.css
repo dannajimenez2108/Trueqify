@@ -358,3 +358,34 @@ footer small {
     padding: 18px;
   }
 }
+.navegacion {
+  align-items: center;
+}
+
+.navegacion a {
+  text-decoration: none;
+  transition: background-color 0.2s;
+}
+
+.navegacion .enlace-nav {
+  padding: 9px 14px;
+  color: #173e23;
+  font-weight: bold;
+  border-radius: 8px;
+}
+
+.navegacion .enlace-nav:hover {
+  background-color: #e8f0df;
+}
+
+.navegacion a.active {
+  background-color: #237a46;
+  color: #fff;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.navegacion a:focus-visible {
+  outline: 2px solid #56833e;
+  outline-offset: 3px;
+}

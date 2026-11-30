@@ -10,6 +10,8 @@ import InicioPage from './features/inicio/InicioPage.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
 import RegistroPage from './features/auth/RegistroPage.jsx';
 import PublicarPage from './features/productos/PublicarPage.jsx';
+import { useNavigate } from 'react-router-dom';
+import AppRouter from './routes/AppRouter.jsx';
 
 function leerGuardado(clave, inicial) {
   try {
@@ -21,8 +23,7 @@ function leerGuardado(clave, inicial) {
 }
 
 export default function App() {
-  const [pantalla, setPantalla] = useState('inicio');
-
+  const navigate = useNavigate();
   const [usuarios, setUsuarios] = useState(() => leerGuardado('trueqify_usuarios', []));
 
   const [usuarioActual, setUsuarioActual] = useState(() =>
@@ -63,7 +64,7 @@ export default function App() {
 
   function irA(destino) {
     setMensaje('');
-    setPantalla(destino);
+    navigate(destino === 'inicio' ? '/' : `/${destino}`);
   }
 
   function registrarUsuario(evento) {
@@ -96,7 +97,7 @@ export default function App() {
     setCorreo('');
     setContrasena('');
     setMensaje('Cuenta creada. Ahora inicia sesión.');
-    setPantalla('login');
+    navigate('/login');
   }
 
   function iniciarSesion(evento) {
@@ -125,14 +126,14 @@ export default function App() {
 
     setCorreo('');
     setContrasena('');
-    setPantalla('inicio');
+    navigate('/');
     setMensaje(`¡Bienvenido/a, ${sesion.nombre}!`);
   }
 
   function cerrarSesion() {
     setUsuarioActual(null);
     localStorage.removeItem('trueqify_usuario_actual');
-    setPantalla('inicio');
+    navigate('/');
     setMensaje('Has cerrado sesión.');
   }
 
@@ -141,7 +142,7 @@ export default function App() {
 
     if (!usuarioActual) {
       setMensaje('Inicia sesión para publicar un objeto.');
-      setPantalla('login');
+      navigate('/login');
       return;
     }
 
@@ -178,13 +179,13 @@ export default function App() {
     setComunidadProducto('La Esperanza');
 
     setMensaje('Objeto publicado correctamente.');
-    setPantalla('catalogo');
+    navigate('/catalogo');
   }
 
   function solicitarIntercambio(producto) {
     if (!usuarioActual) {
       setMensaje('Inicia sesión para solicitar un intercambio.');
-      setPantalla('login');
+      navigate('/login');
       return;
     }
 
@@ -233,61 +234,60 @@ export default function App() {
           </div>
         )}
 
-        {pantalla === 'inicio' && <InicioPage usuarioActual={usuarioActual} irA={irA} />}
-        {pantalla === 'catalogo' && (
-          <CatalogoPage
-            busqueda={busqueda}
-            setBusqueda={setBusqueda}
-            filtroCategoria={filtroCategoria}
-            setFiltroCategoria={setFiltroCategoria}
-            filtroComunidad={filtroComunidad}
-            setFiltroComunidad={setFiltroComunidad}
-            productosFiltrados={productosFiltrados}
-            usuarioActual={usuarioActual}
-            solicitarIntercambio={solicitarIntercambio}
-          />
-        )}
-
-        {pantalla === 'login' && (
-          <LoginPage
-            correo={correo}
-            setCorreo={setCorreo}
-            contrasena={contrasena}
-            setContrasena={setContrasena}
-            iniciarSesion={iniciarSesion}
-            irA={irA}
-          />
-        )}
-
-        {pantalla === 'registro' && (
-          <RegistroPage
-            nombre={nombre}
-            setNombre={setNombre}
-            correo={correo}
-            setCorreo={setCorreo}
-            contrasena={contrasena}
-            setContrasena={setContrasena}
-            registrarUsuario={registrarUsuario}
-            irA={irA}
-          />
-        )}
-
-        {pantalla === 'recuperar' && <RecuperarPage irA={irA} />}
-        {pantalla === 'publicar' && (
-          <PublicarPage
-            usuarioActual={usuarioActual}
-            nombreProducto={nombreProducto}
-            setNombreProducto={setNombreProducto}
-            categoriaProducto={categoriaProducto}
-            setCategoriaProducto={setCategoriaProducto}
-            comunidadProducto={comunidadProducto}
-            setComunidadProducto={setComunidadProducto}
-            descripcionProducto={descripcionProducto}
-            setDescripcionProducto={setDescripcionProducto}
-            publicarProducto={publicarProducto}
-            irA={irA}
-          />
-        )}
+        <AppRouter
+          inicio={<InicioPage usuarioActual={usuarioActual} irA={irA} />}
+          catalogo={
+            <CatalogoPage
+              busqueda={busqueda}
+              setBusqueda={setBusqueda}
+              filtroCategoria={filtroCategoria}
+              setFiltroCategoria={setFiltroCategoria}
+              filtroComunidad={filtroComunidad}
+              setFiltroComunidad={setFiltroComunidad}
+              productosFiltrados={productosFiltrados}
+              usuarioActual={usuarioActual}
+              solicitarIntercambio={solicitarIntercambio}
+            />
+          }
+          login={
+            <LoginPage
+              correo={correo}
+              setCorreo={setCorreo}
+              contrasena={contrasena}
+              setContrasena={setContrasena}
+              iniciarSesion={iniciarSesion}
+              irA={irA}
+            />
+          }
+          registro={
+            <RegistroPage
+              nombre={nombre}
+              setNombre={setNombre}
+              correo={correo}
+              setCorreo={setCorreo}
+              contrasena={contrasena}
+              setContrasena={setContrasena}
+              registrarUsuario={registrarUsuario}
+              irA={irA}
+            />
+          }
+          recuperar={<RecuperarPage irA={irA} />}
+          publicar={
+            <PublicarPage
+              usuarioActual={usuarioActual}
+              nombreProducto={nombreProducto}
+              setNombreProducto={setNombreProducto}
+              categoriaProducto={categoriaProducto}
+              setCategoriaProducto={setCategoriaProducto}
+              comunidadProducto={comunidadProducto}
+              setComunidadProducto={setComunidadProducto}
+              descripcionProducto={descripcionProducto}
+              setDescripcionProducto={setDescripcionProducto}
+              publicarProducto={publicarProducto}
+              irA={irA}
+            />
+          }
+        />
       </main>
       <PiePagina />
     </div>
