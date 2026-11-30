@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import './App.css';
-
-const normalizar = (valor) =>
-  String(valor ?? '')
-    .trim()
-    .toLowerCase();
+import { normalizar, correoUsuario, idUsuario, esDueno } from './utils/usuarios.js';
+import CatalogoPage from './features/catalogo/CatalogoPage.jsx';
+import { productosIniciales } from './data/productosIniciales.js';
+import Encabezado from './components/layout/Encabezado.jsx';
+import PiePagina from './components/layout/PiePagina.jsx';
+import RecuperarPage from './features/auth/RecuperarPage.jsx';
+import InicioPage from './features/inicio/InicioPage.jsx';
+import LoginPage from './features/auth/LoginPage.jsx';
+import RegistroPage from './features/auth/RegistroPage.jsx';
+import PublicarPage from './features/productos/PublicarPage.jsx';
 
 function leerGuardado(clave, inicial) {
   try {
@@ -13,124 +18,6 @@ function leerGuardado(clave, inicial) {
   } catch {
     return inicial;
   }
-}
-
-// Compatibilidad con los nombres de campos de las versiones anteriores.
-function correoUsuario(usuario) {
-  return normalizar(usuario?.correo || usuario?.email);
-}
-
-function idUsuario(usuario) {
-  return usuario?.id ?? usuario?.usuarioId ?? usuario?.userId ?? null;
-}
-
-function correoPropietario(producto) {
-  return normalizar(
-    producto?.ownerEmail ||
-      producto?.propietario ||
-      producto?.correoPropietario ||
-      producto?.correoDueno ||
-      producto?.emailPropietario
-  );
-}
-
-function esDueno(producto, usuario) {
-  if (!usuario) return false;
-
-  const idActual = idUsuario(usuario);
-  const idDueno =
-    producto?.ownerId ?? producto?.propietarioId ?? producto?.usuarioId ?? producto?.userId ?? null;
-
-  const correoActual = correoUsuario(usuario);
-  const correoDueno = correoPropietario(producto);
-
-  // Primero comparamos los identificadores si ambos existen.
-  if (idActual != null && idDueno != null) {
-    if (String(idActual) === String(idDueno)) return true;
-  }
-
-  // También comprobamos el correo guardado en el objeto.
-  if (correoActual && correoDueno && correoActual === correoDueno) {
-    return true;
-  }
-
-  return false;
-}
-
-const productosIniciales = [
-  {
-    id: 'ejemplo-1',
-    nombre: 'Tomates frescos',
-    categoria: 'Alimentos',
-    comunidad: 'La Esperanza',
-    descripcion: 'Tomates recién cosechados para intercambiar.',
-    estado: 'Disponible',
-    ownerId: null,
-    ownerEmail: '',
-    propietario: '',
-  },
-  {
-    id: 'ejemplo-2',
-    nombre: 'Silla de madera',
-    categoria: 'Hogar',
-    comunidad: 'El Progreso',
-    descripcion: 'Silla en buen estado para darle un nuevo uso.',
-    estado: 'Disponible',
-    ownerId: null,
-    ownerEmail: '',
-    propietario: '',
-  },
-  {
-    id: 'ejemplo-3',
-    nombre: 'Verduras frescas',
-    categoria: 'Alimentos',
-    comunidad: 'La Esperanza',
-    descripcion: 'Verduras cultivadas en la comunidad.',
-    estado: 'Disponible',
-    ownerId: null,
-    ownerEmail: '',
-    propietario: '',
-  },
-];
-
-function Boton({ children, onClick, tipo = 'principal', submit = false }) {
-  return (
-    <button type={submit ? 'submit' : 'button'} className={`boton boton-${tipo}`} onClick={onClick}>
-      {children}
-    </button>
-  );
-}
-
-function TarjetaProducto({ producto, usuarioActual, alSolicitar }) {
-  const propio = esDueno(producto, usuarioActual);
-
-  return (
-    <article className="tarjeta-producto">
-      <div className="producto-imagen">
-        <span>{producto.categoria === 'Alimentos' ? '🥬' : '🪑'}</span>
-      </div>
-
-      <div className="producto-contenido">
-        <span className="etiqueta">{producto.categoria}</span>
-        <h3>{producto.nombre}</h3>
-        <p>{producto.descripcion}</p>
-        <p>
-          <strong>Comunidad:</strong> {producto.comunidad}
-        </p>
-        <p>
-          <strong>Estado:</strong> {producto.estado}
-        </p>
-
-        {propio ? (
-          <div className="aviso-propio">Este es tu objeto publicado.</div>
-        ) : producto.estado !== 'Disponible' ? (
-          <div className="aviso-no-disponible">Este objeto ya no está disponible.</div>
-        ) : (
-          <Boton onClick={() => alSolicitar(producto)}>Solicitar intercambio</Boton>
-        )}
-      </div>
-    </article>
-  );
 }
 
 export default function App() {
@@ -334,40 +221,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="encabezado">
-        <button className="logo" type="button" onClick={() => irA('inicio')}>
-          <span className="logo-icono">♻</span>
-          Trueqify
-        </button>
-
-        <nav className="navegacion">
-          <button className="enlace-nav" onClick={() => irA('inicio')}>
-            Inicio
-          </button>
-          <button className="enlace-nav" onClick={() => irA('catalogo')}>
-            Catálogo
-          </button>
-
-          {usuarioActual ? (
-            <>
-              <button className="enlace-nav" onClick={() => irA('publicar')}>
-                Publicar objeto
-              </button>
-              <span className="saludo">Hola, {usuarioActual.nombre}</span>
-              <Boton tipo="secundario" onClick={cerrarSesion}>
-                Cerrar sesión
-              </Boton>
-            </>
-          ) : (
-            <>
-              <button className="enlace-nav" onClick={() => irA('login')}>
-                Iniciar sesión
-              </button>
-              <Boton onClick={() => irA('registro')}>Crear cuenta</Boton>
-            </>
-          )}
-        </nav>
-      </header>
+      <Encabezado usuarioActual={usuarioActual} irA={irA} cerrarSesion={cerrarSesion} />
 
       <main>
         {mensaje && (
@@ -379,289 +233,63 @@ export default function App() {
           </div>
         )}
 
-        {pantalla === 'inicio' && (
-          <>
-            <section className="hero">
-              <div className="hero-texto">
-                <span className="etiqueta">Trueque entre comunidades</span>
-                <h1>
-                  Compartimos más.
-                  <br />
-                  <span>Necesitamos menos.</span>
-                </h1>
-                <p>
-                  Trueqify conecta comunidades rurales para intercambiar objetos y productos,
-                  ayudándonos entre todos sin usar dinero.
-                </p>
-                <div className="hero-botones">
-                  <Boton onClick={() => irA('catalogo')}>Explorar catálogo</Boton>
-                  {usuarioActual ? (
-                    <Boton tipo="secundario" onClick={() => irA('publicar')}>
-                      Publicar un objeto
-                    </Boton>
-                  ) : (
-                    <Boton tipo="secundario" onClick={() => irA('registro')}>
-                      Crear una cuenta
-                    </Boton>
-                  )}
-                </div>
-              </div>
-
-              <div className="hero-ilustracion">
-                <span>🌿</span>
-                <span>📦 🤝</span>
-                <p>Un objeto puede ser justo lo que alguien necesita.</p>
-              </div>
-            </section>
-
-            <section className="seccion">
-              <div className="titulo-seccion">
-                <span className="etiqueta">Empieza aquí</span>
-                <h2>¿Cómo funciona?</h2>
-                <p>Intercambiar es sencillo cuando nos ayudamos.</p>
-              </div>
-              <div className="pasos">
-                <article className="tarjeta-paso">
-                  <span className="paso-icono">👤</span>
-                  <h3>1. Crea tu cuenta</h3>
-                  <p>Regístrate para participar en tu comunidad.</p>
-                </article>
-                <article className="tarjeta-paso">
-                  <span className="paso-icono">🧺</span>
-                  <h3>2. Publica o explora</h3>
-                  <p>Ofrece algo o busca lo que necesitas.</p>
-                </article>
-                <article className="tarjeta-paso">
-                  <span className="paso-icono">🤝</span>
-                  <h3>3. Haz un intercambio</h3>
-                  <p>Envía una solicitud por un objeto disponible.</p>
-                </article>
-              </div>
-            </section>
-          </>
-        )}
-
+        {pantalla === 'inicio' && <InicioPage usuarioActual={usuarioActual} irA={irA} />}
         {pantalla === 'catalogo' && (
-          <section className="seccion">
-            <div className="titulo-seccion">
-              <span className="etiqueta">Encuentra algo útil</span>
-              <h1>Catálogo de objetos</h1>
-              <p>Objetos compartidos por las comunidades.</p>
-            </div>
-
-            <div className="filtros">
-              <input
-                type="search"
-                placeholder="Buscar por nombre..."
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-              />
-              <select value={filtroCategoria} onChange={(e) => setFiltroCategoria(e.target.value)}>
-                <option value="Todas">Todas las categorías</option>
-                <option value="Alimentos">Alimentos</option>
-                <option value="Hogar">Hogar</option>
-              </select>
-
-              <select
-                value={filtroComunidad}
-                onChange={(e) => setFiltroComunidad(e.target.value)}
-                aria-label="Filtrar por comunidad"
-              >
-                <option value="Todas">Todas las comunidades</option>
-                <option value="La Esperanza">La Esperanza</option>
-                <option value="El Progreso">El Progreso</option>
-              </select>
-            </div>
-            {productosFiltrados.length ? (
-              <div className="catalogo-grid">
-                {productosFiltrados.map((producto) => (
-                  <TarjetaProducto
-                    key={producto.id}
-                    producto={producto}
-                    usuarioActual={usuarioActual}
-                    alSolicitar={solicitarIntercambio}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="estado-vacio">
-                <span>🔎</span>
-                <h3>No encontramos objetos</h3>
-                <p>Prueba con otro nombre o categoría.</p>
-              </div>
-            )}
-          </section>
+          <CatalogoPage
+            busqueda={busqueda}
+            setBusqueda={setBusqueda}
+            filtroCategoria={filtroCategoria}
+            setFiltroCategoria={setFiltroCategoria}
+            filtroComunidad={filtroComunidad}
+            setFiltroComunidad={setFiltroComunidad}
+            productosFiltrados={productosFiltrados}
+            usuarioActual={usuarioActual}
+            solicitarIntercambio={solicitarIntercambio}
+          />
         )}
 
         {pantalla === 'login' && (
-          <section className="seccion formulario-seccion">
-            <form className="formulario" onSubmit={iniciarSesion}>
-              <span className="formulario-icono">🌱</span>
-              <h1>Iniciar sesión</h1>
-              <p>Entra a tu cuenta para continuar.</p>
-
-              <label htmlFor="login-correo">Correo electrónico</label>
-              <input
-                id="login-correo"
-                type="email"
-                autoComplete="email"
-                value={correo}
-                onChange={(e) => setCorreo(e.target.value)}
-                required
-              />
-
-              <label htmlFor="login-clave">Contraseña</label>
-              <input
-                id="login-clave"
-                type="password"
-                autoComplete="current-password"
-                value={contrasena}
-                onChange={(e) => setContrasena(e.target.value)}
-                required
-              />
-
-              <Boton submit>Entrar</Boton>
-
-              <button type="button" className="enlace-formulario" onClick={() => irA('recuperar')}>
-                ¿Olvidaste tu contraseña?
-              </button>
-
-              <p className="texto-formulario">
-                ¿No tienes cuenta?{' '}
-                <button type="button" className="enlace-formulario" onClick={() => irA('registro')}>
-                  Regístrate
-                </button>
-              </p>
-            </form>
-          </section>
+          <LoginPage
+            correo={correo}
+            setCorreo={setCorreo}
+            contrasena={contrasena}
+            setContrasena={setContrasena}
+            iniciarSesion={iniciarSesion}
+            irA={irA}
+          />
         )}
 
         {pantalla === 'registro' && (
-          <section className="seccion formulario-seccion">
-            <form className="formulario" onSubmit={registrarUsuario}>
-              <span className="formulario-icono">🌱</span>
-              <h1>Crear cuenta</h1>
-              <p>Únete a una comunidad que comparte y reutiliza.</p>
-
-              <label htmlFor="registro-nombre">Nombre completo</label>
-              <input
-                id="registro-nombre"
-                value={nombre}
-                onChange={(e) => setNombre(e.target.value)}
-                autoComplete="name"
-                required
-              />
-
-              <label htmlFor="registro-correo">Correo electrónico</label>
-              <input
-                id="registro-correo"
-                type="email"
-                value={correo}
-                onChange={(e) => setCorreo(e.target.value)}
-                autoComplete="email"
-                required
-              />
-
-              <label htmlFor="registro-clave">Contraseña</label>
-              <input
-                id="registro-clave"
-                type="password"
-                minLength="4"
-                value={contrasena}
-                onChange={(e) => setContrasena(e.target.value)}
-                autoComplete="new-password"
-                required
-              />
-
-              <Boton submit>Crear mi cuenta</Boton>
-
-              <p className="texto-formulario">
-                ¿Ya tienes cuenta?{' '}
-                <button type="button" className="enlace-formulario" onClick={() => irA('login')}>
-                  Inicia sesión
-                </button>
-              </p>
-            </form>
-          </section>
+          <RegistroPage
+            nombre={nombre}
+            setNombre={setNombre}
+            correo={correo}
+            setCorreo={setCorreo}
+            contrasena={contrasena}
+            setContrasena={setContrasena}
+            registrarUsuario={registrarUsuario}
+            irA={irA}
+          />
         )}
 
-        {pantalla === 'recuperar' && (
-          <section className="seccion formulario-seccion">
-            <div className="formulario">
-              <span className="formulario-icono">🔑</span>
-              <h1>Recuperar contraseña</h1>
-              <p>Esta versión es una demostración y todavía no envía correos de recuperación.</p>
-              <Boton onClick={() => irA('login')}>Volver a iniciar sesión</Boton>
-            </div>
-          </section>
-        )}
-
+        {pantalla === 'recuperar' && <RecuperarPage irA={irA} />}
         {pantalla === 'publicar' && (
-          <section className="seccion formulario-seccion">
-            {usuarioActual ? (
-              <form className="formulario" onSubmit={publicarProducto}>
-                <span className="formulario-icono">🧺</span>
-                <h1>Publicar un objeto</h1>
-                <p>Comparte algo que pueda servirle a otra persona.</p>
-
-                <label htmlFor="producto-nombre">Nombre del objeto</label>
-                <input
-                  id="producto-nombre"
-                  value={nombreProducto}
-                  onChange={(e) => setNombreProducto(e.target.value)}
-                  required
-                />
-
-                <label htmlFor="producto-categoria">Categoría</label>
-                <select
-                  id="producto-categoria"
-                  value={categoriaProducto}
-                  onChange={(e) => setCategoriaProducto(e.target.value)}
-                >
-                  <option value="Alimentos">Alimentos</option>
-                  <option value="Hogar">Hogar</option>
-                </select>
-
-                <label htmlFor="producto-comunidad">Comunidad</label>
-                <select
-                  id="producto-comunidad"
-                  value={comunidadProducto}
-                  onChange={(e) => setComunidadProducto(e.target.value)}
-                >
-                  <option value="La Esperanza">La Esperanza</option>
-                  <option value="El Progreso">El Progreso</option>
-                </select>
-
-                <label htmlFor="producto-descripcion">Descripción</label>
-                <textarea
-                  id="producto-descripcion"
-                  rows="4"
-                  value={descripcionProducto}
-                  onChange={(e) => setDescripcionProducto(e.target.value)}
-                  required
-                />
-
-                <Boton submit>Publicar objeto</Boton>
-              </form>
-            ) : (
-              <div className="formulario">
-                <h1>Inicia sesión primero</h1>
-                <p>Necesitas una cuenta para publicar.</p>
-                <Boton onClick={() => irA('login')}>Iniciar sesión</Boton>
-              </div>
-            )}
-          </section>
+          <PublicarPage
+            usuarioActual={usuarioActual}
+            nombreProducto={nombreProducto}
+            setNombreProducto={setNombreProducto}
+            categoriaProducto={categoriaProducto}
+            setCategoriaProducto={setCategoriaProducto}
+            comunidadProducto={comunidadProducto}
+            setComunidadProducto={setComunidadProducto}
+            descripcionProducto={descripcionProducto}
+            setDescripcionProducto={setDescripcionProducto}
+            publicarProducto={publicarProducto}
+            irA={irA}
+          />
         )}
       </main>
-
-      <footer className="pie-pagina">
-        <div className="logo logo-pie">
-          <span className="logo-icono">♻</span>
-          Trueqify
-        </div>
-        <p>Intercambiamos objetos, fortalecemos comunidades.</p>
-        <small>Proyecto académico SENA ADSO</small>
-      </footer>
+      <PiePagina />
     </div>
   );
 }
