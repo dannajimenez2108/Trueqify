@@ -1,5 +1,5 @@
 import TarjetaProducto from './TarjetaProducto.jsx';
-
+import Boton from '../../components/ui/Boton.jsx';
 export default function CatalogoPage({
   busqueda,
   setBusqueda,
@@ -11,6 +11,11 @@ export default function CatalogoPage({
   usuarioActual,
   solicitarIntercambio,
 }) {
+  function limpiarFiltros() {
+    setBusqueda('');
+    setFiltroCategoria('Todas');
+    setFiltroComunidad('Todas');
+  }
   return (
     <section className="seccion">
       <div className="titulo-seccion">
@@ -47,6 +52,9 @@ export default function CatalogoPage({
           <option value="La Esperanza">La Esperanza</option>
           <option value="El Progreso">El Progreso</option>
         </select>
+        <Boton tipo="secundario" onClick={limpiarFiltros}>
+          Limpiar filtros
+        </Boton>
       </div>
 
       {productosFiltrados.length ? (
