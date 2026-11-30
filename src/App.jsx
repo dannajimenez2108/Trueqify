@@ -12,6 +12,7 @@ import RegistroPage from './features/auth/RegistroPage.jsx';
 import PublicarPage from './features/productos/PublicarPage.jsx';
 import { useNavigate } from 'react-router-dom';
 import AppRouter from './routes/AppRouter.jsx';
+import useAuth from './hooks/useAuth.js';
 
 function leerGuardado(clave, inicial) {
   try {
@@ -26,9 +27,7 @@ export default function App() {
   const navigate = useNavigate();
   const [usuarios, setUsuarios] = useState(() => leerGuardado('trueqify_usuarios', []));
 
-  const [usuarioActual, setUsuarioActual] = useState(() =>
-    leerGuardado('trueqify_usuario_actual', null)
-  );
+  const { usuarioActual, guardarSesion, eliminarSesion } = useAuth();
 
   const [productos, setProductos] = useState(() => {
     const guardados = leerGuardado('trueqify_productos', null);
@@ -121,9 +120,7 @@ export default function App() {
       email: correoUsuario(encontrado),
     };
 
-    setUsuarioActual(sesion);
-    localStorage.setItem('trueqify_usuario_actual', JSON.stringify(sesion));
-
+    guardarSesion(sesion);
     setCorreo('');
     setContrasena('');
     navigate('/');
@@ -131,8 +128,7 @@ export default function App() {
   }
 
   function cerrarSesion() {
-    setUsuarioActual(null);
-    localStorage.removeItem('trueqify_usuario_actual');
+    eliminarSesion();
     navigate('/');
     setMensaje('Has cerrado sesión.');
   }
@@ -222,8 +218,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <Encabezado usuarioActual={usuarioActual} irA={irA} cerrarSesion={cerrarSesion} />
-
+      <Encabezado irA={irA} cerrarSesion={cerrarSesion} />
       <main>
         {mensaje && (
           <div className="mensaje" role="status">
@@ -235,6 +230,7 @@ export default function App() {
         )}
 
         <AppRouter
+          usuarioActual={usuarioActual}
           inicio={<InicioPage usuarioActual={usuarioActual} irA={irA} />}
           catalogo={
             <CatalogoPage

@@ -1,7 +1,10 @@
 import { NavLink } from 'react-router-dom';
 import Boton from '../ui/Boton.jsx';
+import useAuth from '../../hooks/useAuth.js';
 
-export default function Encabezado({ usuarioActual, irA, cerrarSesion }) {
+export default function Encabezado({ irA, cerrarSesion }) {
+  const { usuarioActual } = useAuth();
+
   return (
     <header className="encabezado">
       <button className="logo" type="button" onClick={() => irA('inicio')}>

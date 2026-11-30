@@ -13,14 +13,13 @@ export default function TarjetaProducto({ producto, usuarioActual, alSolicitar }
       <div className="producto-contenido">
         <span className="etiqueta">{producto.categoria}</span>
         <h3>{producto.nombre}</h3>
-        <p>{producto.descripcion}</p>
+        <p>{producto.descripcion}</p>mpn
         <p>
           <strong>Comunidad:</strong> {producto.comunidad}
         </p>
         <p>
           <strong>Estado:</strong> {producto.estado}
         </p>
-
         {propio ? (
           <div className="aviso-propio">Este es tu objeto publicado.</div>
         ) : producto.estado !== 'Disponible' ? (
